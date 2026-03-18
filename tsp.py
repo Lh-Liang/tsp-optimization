@@ -24,22 +24,23 @@ def calculate_total_distance(route, cities):
 
 def solve_tsp_greedy(cities):
     """
-    Greedy (Nearest Neighbor) TSP solution - O(n^2) time.
-    Inlined distance calculation, avoid float('inf').
+    Greedy nearest neighbor with bytearray visited and tuple unpacking.
     """
     n = len(cities)
     if n == 0:
         return []
 
-    visited = [False] * n
+    visited = bytearray(n)
     route = [0]
-    visited[0] = True
-    cx = [c[0] for c in cities]
-    cy = [c[1] for c in cities]
+    visited[0] = 1
+    cx = tuple(c[0] for c in cities)
+    cy = tuple(c[1] for c in cities)
 
+    route_append = route.append
     for _ in range(n - 1):
         current = route[-1]
-        cur_x, cur_y = cx[current], cy[current]
+        cur_x = cx[current]
+        cur_y = cy[current]
         nearest = -1
         nearest_dist = 1e30
 
@@ -52,8 +53,8 @@ def solve_tsp_greedy(cities):
                     nearest_dist = d
                     nearest = j
 
-        route.append(nearest)
-        visited[nearest] = True
+        route_append(nearest)
+        visited[nearest] = 1
 
     return route
 
