@@ -59,27 +59,48 @@ def solve_tsp_greedy(cities):
     return route
 
 
+def _two_opt(route, cities):
+    n = len(route)
+    improved = True
+    while improved:
+        improved = False
+        for i in range(1, n - 1):
+            for j in range(i + 1, n):
+                a, b = route[i - 1], route[i]
+                c, d = route[j], route[(j + 1) % n]
+                ax, ay = cities[a]
+                bx, by = cities[b]
+                cx2, cy2 = cities[c]
+                dx2, dy2 = cities[d]
+                old = (ax-bx)**2+(ay-by)**2 + (cx2-dx2)**2+(cy2-dy2)**2
+                new = (ax-cx2)**2+(ay-cy2)**2 + (bx-dx2)**2+(by-dy2)**2
+                if new < old:
+                    route[i:j+1] = route[i:j+1][::-1]
+                    improved = True
+    return route
+
+
 def solve_tsp_brute_force(cities):
     """
     Brute force TSP solution - finds optimal route but is slow.
     This is the target function to optimize.
     """
     n = len(cities)
-    
-    # Use greedy for n > 7 (much faster)
+
+    # Use greedy + 2-opt for n > 7
     if n > 7:
-        return solve_tsp_greedy(cities)
-    
+        return _two_opt(solve_tsp_greedy(cities), cities)
+
     # For small n, brute force is fine
     best_route = None
     best_distance = float('inf')
-    
+
     for perm in itertools.permutations(range(n)):
         dist = calculate_total_distance(perm, cities)
         if dist < best_distance:
             best_distance = dist
             best_route = perm
-    
+
     return list(best_route)
 
 
